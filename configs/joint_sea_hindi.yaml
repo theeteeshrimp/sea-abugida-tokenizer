@@ -1,0 +1,77 @@
+# Joint SEA + Hindi Tokenizer Training Configuration
+
+tokenizer:
+  type: "constrained_bpe"  # Options: constrained_bpe, unigram, bpe
+  vocab_size: 128000
+  character_coverage: 0.9995
+  model_prefix: "sea_hindi_joint"
+
+  # CBPE-specific settings
+  constrained:
+    # Prevent dependent vowels from being split from their consonant
+    keep_vowel_with_consonant: true
+    # Minimum syllable length for init units
+    min_syllable_length: 1
+
+# Corpus configuration (paths relative to data/ directory)
+corpus:
+  languages:
+    hindi:
+      weight: 0.40
+      paths:
+        - "hindi/*.txt"
+      script: "devanagari"
+    thai:
+      weight: 0.20
+      paths:
+        - "thai/*.txt"
+      script: "thai"
+    burmese:
+      weight: 0.15
+      paths:
+        - "burmese/*.txt"
+      script: "myanmar"
+    khmer:
+      weight: 0.15
+      paths:
+        - "khmer/*.txt"
+      script: "khmer"
+    lao:
+      weight: 0.05
+      paths:
+        - "lao/*.txt"
+      script: "lao"
+    english:
+      weight: 0.05
+      paths:
+        - "english/*.txt"
+      script: "latin"
+
+# Pre-tokenization pipeline
+pretokenize:
+  # Step 1: Route text by Unicode script
+  script_routing: true
+
+  # Step 2: Segment Abugida text into syllables before BPE
+  syllable_segmentation: true
+
+  # Step 3: Word segmentation for languages without spaces
+  word_segmentation: true
+
+# Vocabulary expansion (SeaLLMs technique)
+vocab_expansion:
+  enabled: false  # Enable after initial training
+  donor_vocab: "nllb-256k"
+  merge_strategy: "recursive"  # Recursive fragment merging
+  prune_threshold: 5  # Remove tokens appearing < N times
+
+# Evaluation settings
+evaluation:
+  baselines:
+    - "cl100k_base"   # GPT-4 tokenizer
+    - "o200k_base"    # GPT-4o tokenizer
+    - "llama3"        # Llama 3 tokenizer
+  metrics:
+    - "characters_per_token"
+    - "token_parity_ratio"
+    - "word_fragmentation_rate"
